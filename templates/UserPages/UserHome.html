@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Search and Filter Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4>Find Your Perfect Venue</h4>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="filterCity" class="form-label">City</label>
+                    <input type="text" class="form-control" id="filterCity" name="filterCity" value="{{ city }}" placeholder="Any city">
+                </div>
+                <div class="col-md-4">
+                    <label for="filterType" class="form-label">Venue Type</label>
+                    <select class="form-select" id="filterType" name="filterType">
+                        <option value="">All Types</option>
+                        <option value="Wedding" {% if venue_type == "Wedding" %}selected{% endif %}>Wedding</option>
+                        <option value="Conference" {% if venue_type == "Conference" %}selected{% endif %}>Conference</option>
+                        <option value="Party" {% if venue_type == "Party" %}selected{% endif %}>Party</option>
+                        <option value="Meeting" {% if venue_type == "Meeting" %}selected{% endif %}>Meeting</option>
+                        <option value="Exhibition" {% if venue_type == "Exhibition" %}selected{% endif %}>Exhibition</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="filterDate" class="form-label">Date</label>
+                    <input type="date" class="form-control" id="filterDate" name="filterDate" value="{{ date }}" min="{{ today|date:'Y-m-d' }}">
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="filterMinPrice" class="form-label">Min Price (₹)</label>
+                    <input type="number" class="form-control" id="filterMinPrice" name="filterMinPrice" placeholder="Min">
+                </div>
+                <div class="col-md-3">
+                    <label for="filterMaxPrice" class="form-label">Max Price (₹)</label>
+                    <input type="number" class="form-control" id="filterMaxPrice" name="filterMaxPrice" placeholder="Max">
+                </div>
+                <div class="col-md-3">
+                    <label for="filterMinCapacity" class="form-label">Min Capacity</label>
+                    <input type="number" class="form-control" id="filterMinCapacity" name="filterMinCapacity" placeholder="People">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="row">
+        {% if venues %}
+            {% for venue in venues %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm venue-card">
+                    <div class="position-relative">
+                        <img src="{{ venue.image.url }}" class="card-img-top" alt="{{ venue.name }}" style="height: 200px; object-fit: cover;">
+                        <span class="position-absolute top-0 end-0 m-2 badge bg-success">
+                            ₹{{ venue.price_per_hour }}/day
+                        </span>
+                        {% if venue.id in booked_venue_ids %}
+                            <span class="position-absolute top-0 start-0 m-2 badge bg-danger">
+                                Booked
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ venue.name }}</h5>
+                        <p class="card-text text-muted">
+                            <i class="bi bi-geo-alt"></i> {{ venue.city }}
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-people"></i> {{ venue.capacity }} people
+                        </p>
+                        <div class="mb-3">
+                            {% for amenity in venue.amenities|slice:":3" %}
+                                <span class="badge bg-light text-dark me-1">{{ amenity }}</span>
+                            {% endfor %}
+                            {% if venue.amenities|length > 3 %}
+                                <span class="badge bg-light text-dark">+{{ venue.amenities|length|add:"-3" }} more</span>
+                            {% endif %}
+                        </div>
+                        <p class="card-text text-truncate">{{ venue.desc }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ venue.venue_type }}</span>
+                            <a href="{% url 'view_venue' venue.id %}" class="btn btn-sm btn-outline-primary">
+                                View Details <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-building-x" style="font-size: 3rem; color: #6c757d;"></i>
+                        <h4 class="mt-3">No venues found matching your criteria</h4>
+                        <p class="text-muted">Try adjusting your filters or search in a different location</p>
+                        <a href="{% url 'userhome' %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if venues.has_other_pages %}
+    <nav aria-label="Venue pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if venues.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if city %}&filterCity={{ city }}{% endif %}{% if venue_type %}&filterType={{ venue_type }}{% endif %}{% if date %}&filterDate={{ date }}{% endif %}" aria-label="First">
+                        <span aria-hidden="true">&laquo;&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ venues.previous_page_number }}{% if city %}&filterCity={{ city }}{% endif %}{% if venue_type %}&filterType={{ venue_type }}{% endif %}{% if date %}&filterDate={{ date }}{% endif %}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+
+            {% for num in venues.paginator.page_range %}
+                {% if venues.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > venues.number|add:'-3' and num < venues.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if city %}&filterCity={{ city }}{% endif %}{% if venue_type %}&filterType={{ venue_type }}{% endif %}{% if date %}&filterDate={{ date }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if venues.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ venues.next_page_number }}{% if city %}&filterCity={{ city }}{% endif %}{% if venue_type %}&filterType={{ venue_type }}{% endif %}{% if date %}&filterDate={{ date }}{% endif %}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ venues.paginator.num_pages }}{% if city %}&filterCity={{ city }}{% endif %}{% if venue_type %}&filterType={{ venue_type }}{% endif %}{% if date %}&filterDate={{ date }}{% endif %}" aria-label="Last">
+                        <span aria-hidden="true">&raquo;&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date for date picker
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('filterDate').min = today;
+    
+    // Highlight active filters
+    const params = new URLSearchParams(window.location.search);
+    if (params.toString()) {
+        const filterInputs = document.querySelectorAll('input[name], select[name]');
+        filterInputs.forEach(input => {
+            if (params.has(input.name) {
+                input.closest('.col-md-4, .col-md-3').classList.add('bg-light', 'p-2', 'rounded');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

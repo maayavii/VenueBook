@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Catering Booking Invoice #{{ booking.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { width: 100%; max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .invoice-title { font-size: 24px; font-weight: bold; }
+        .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .details { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .details th, .details td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .details th { background-color: #f2f2f2; }
+        .total { font-weight: bold; text-align: right; font-size: 18px; }
+        .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="invoice-title">Catering Service Invoice</div>
+            <div>Invoice #{{ booking.id }}</div>
+        </div>
+        
+        <div class="invoice-info">
+            <div>
+                <strong>Service Provider:</strong><br>
+                {{ booking.service.service_name }}<br>
+                {{ booking.service.contact_phone }}<br>
+                {{ booking.service.contact_email }}
+            </div>
+            <div>
+                <strong>Customer:</strong><br>
+                {{ booking.user.get_full_name }}<br>
+                {{ booking.user.email }}
+            </div>
+        </div>
+        
+        <div class="invoice-info">
+            <div>
+                <strong>Booking Date:</strong> {{ booking.created_at|date:"F d, Y" }}<br>
+                <strong>Event Date:</strong> {{ booking.booking_date|date:"F d, Y" }}<br>
+                <strong>Event Time:</strong> {{ booking.event_time }}
+            </div>
+            <div>
+                <strong>Status:</strong> {{ booking.get_booking_status_display }}<br>
+                <strong>Payment:</strong> {{ booking.get_payment_status_display }}<br>
+                {% if booking.payment_status == 'Paid' %}
+                <strong>Paid On:</strong> {{ booking.updated_at|date:"F d, Y" }}
+                {% endif %}
+            </div>
+        </div>
+        
+        <table class="details">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        {{ booking.service.service_name }}<br>
+                        {% if booking.menu %}
+                        <small>Menu: {{ booking.menu.menu_name }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ booking.number_of_guests }} guests</td>
+                    <td>₹{{ booking.menu.price_per_person|default:booking.service.base_price_per_person }}</td>
+                    <td>₹{{ booking.total_amount }}</td>
+                </tr>
+                {% if booking.special_requirements %}
+                <tr>
+                    <td colspan="4">
+                        <strong>Special Requirements:</strong><br>
+                        {{ booking.special_requirements }}
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        
+        <div class="total">
+            Total Amount: ₹{{ booking.total_amount }}
+        </div>
+        
+        <div class="footer">
+            <p>Thank you for choosing our catering services!</p>
+            <p>This is a computer generated invoice and does not require a signature.</p>
+        </div>
+    </div>
+</body>
+</html>

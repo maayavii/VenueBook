@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Decoration Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">My Decoration Bookings</h2>
+    
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Event Type</th>
+                            <th>Amount</th>
+                            <th>Booking Status</th>
+                            <th>Payment Status</th>
+                            <th>Actions</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if bookings %}
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.service.service_name }}</td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>{{ booking.event_type }}</td>
+                                <td>${{ booking.total_amount|floatformat:2 }}</td>
+                                <td>
+                                    {% if booking.booking_status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    {% elif booking.booking_status == 'Confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking.booking_status == 'Cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                    {% elif booking.booking_status == 'Completed' %}
+                                    <span class="badge bg-info">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.payment_status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    {% elif booking.payment_status == 'Paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% elif booking.payment_status == 'Refunded' %}
+                                    <span class="badge bg-info">Refunded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#bookingDetails{{ booking.id }}">
+                                        View Details
+                                    </button>
+                                    <a href="{% url 'decorators:download_booking_pdf' booking.id %}" class="btn btn-outline-danger" target="_blank"></a>
+                                    
+                                    {% if booking.payment_status == 'Pending' %}
+                                    <a href="{% url 'process_decoration_payment' booking.id %}" class="btn btn-sm btn-success">Pay Now</a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn btn-sm btn-success" 
+                                    href="https://wa.me/{{ booking.service.contact_phone|urlencode }}" 
+                                    target="_blank" 
+                                    title="Contact on WhatsApp">
+                                     <i class="bi bi-whatsapp"></i>
+                                 </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">You don't have any decoration bookings yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Details Modals -->
+{% for booking in bookings %}
+<div class="modal fade" id="bookingDetails{{ booking.id }}" tabindex="-1" aria-labelledby="bookingDetailsLabel{{ booking.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookingDetailsLabel{{ booking.id }}">Booking Details - {{ booking.service.service_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <img src="{{ booking.service.featured_image.url }}" class="img-fluid rounded mb-3" alt="{{ booking.service.service_name }}">
+                        <h5>Service Details</h5>
+                        <p><strong>Service Name:</strong> {{ booking.service.service_name }}</p>
+                        <p><strong>Service Type:</strong> {{ booking.service.get_service_type_display }}</p>
+                        <p><strong>City:</strong> {{ booking.service.city }}</p>
+                        <p><strong>Area:</strong> {{ booking.service.area }}</p>
+                        <p><strong>contact:</strong> {{ booking.service.contact_phone}}</p>
+                        <p><strong>Email:</strong> {{ booking.service.contact_email}}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Booking Information</h5>
+                        <p><strong>Booking Date:</strong> {{ booking.booking_date }}</p>
+                        <p><strong>Event Time:</strong> {{ booking.event_time }}</p>
+                        <p><strong>Event Type:</strong> {{ booking.event_type }}</p>
+                        <p><strong>Venue Address:</strong> {{ booking.venue_address }}</p>
+                        <p><strong>Venue Size:</strong> {{ booking.venue_size }} sq ft</p>
+                        <p><strong>Total Amount:</strong> ${{ booking.total_amount|floatformat:2 }}</p>
+                        <p><strong>Booking Status:</strong> {{ booking.booking_status }}</p>
+                        
+
+                        
+                        <p><strong>Payment Status:</strong> {{ booking.payment_status }}</p>
+                        {% if booking.additional_requirements %}
+                        <p><strong>Additional Requirements:</strong> {{ booking.additional_requirements }}</p>
+                        {% endif %}
+                        <p><strong>Booked On:</strong> {{ booking.created_at }}</p>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if booking.payment_status == 'Pending' %}
+                <a href="{% url 'process_decoration_payment' booking.id %}" class="btn btn-success">Pay Now</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Book Venue: {{ venue.name }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if error == "no" %}
+                        <div class="alert alert-success">
+                            Booking request submitted successfully! The venue owner will review your request.
+                        </div>
+                        <a href="{% url 'user_home' %}" class="btn btn-primary">Back to Venues</a>
+                        <a href="{% url 'user_bookings' %}" class="btn btn-secondary">View My Bookings</a>
+                    {% elif error == "already_booked" %}
+                        <div class="alert alert-danger">
+                            This venue is already booked for the selected date. Please choose another date.
+                        </div>
+                        <a href="{% url 'book_venue' venue.id %}" class="btn btn-primary">Try Again</a>
+                    {% elif error != "" %}
+                        <div class="alert alert-danger">
+                            Error: {{ error }}
+                        </div>
+                    {% else %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Booking Date</label>
+                                    <input type="date" class="form-control" name="booking_date" id="booking_date" required>
+                                    <small class="text-muted">Booked dates: 
+                                        {% for date in booked_dates %}
+                                            {{ date }}{% if not forloop.last %}, {% endif %}
+                                        {% empty %}
+                                            None
+                                        {% endfor %}
+                                    </small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Event Type</label>
+                                    <select class="form-select" name="event_type" required>
+                                        <option value="">Select Event Type</option>
+                                        <option value="Wedding">Wedding</option>
+                                        <option value="Birthday">Birthday</option>
+                                        <option value="Conference">Conference</option>
+                                        <option value="Meeting">Meeting</option>
+                                        <option value="Party">Party</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Start Time</label>
+                                    <input type="time" class="form-control" name="start_time" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">End Time</label>
+                                    <input type="time" class="form-control" name="end_time" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Expected Number of Guests</label>
+                                <input type="number" class="form-control" name="expected_guests" min="1" max="{{ venue.capacity }}" required>
+                                <small class="text-muted">Venue capacity: {{ venue.capacity }} people</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Additional Requirements</label>
+                                <textarea class="form-control" name="additional_requirements" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="alert alert-info">
+                                    <h5>Pricing Summary</h5>
+                                    <p>Venue Price: ₹{{ venue.price_per_hour }} per hour</p>
+                                    <p><strong>Total Amount: ₹<span id="totalAmount">0.00</span></strong></p>
+                                    <small>Payment will be required after the owner confirms your booking.</small>
+                                </div>
+                                
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Submit Booking Request</button>
+                            <a href="{% url 'view_venue' venue.id %}" class="btn btn-secondary">Cancel</a>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Disable past dates in date picker
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('booking_date').min = today;
+    });
+    
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const pricePerHour = parseFloat("{{ venue.price_per_hour }}");  // Safe conversion
+        const startInput = document.querySelector('input[name="start_time"]');
+        const endInput = document.querySelector('input[name="end_time"]');
+        const totalDisplay = document.getElementById('totalAmount');
+
+        function calculateTotal() {
+            const start = startInput.value;
+            const end = endInput.value;
+
+            if (start && end) {
+                const startTime = new Date(`1970-01-01T${start}:00`);
+                const endTime = new Date(`1970-01-01T${end}:00`);
+
+                const diffInHours = (endTime - startTime) / (1000 * 60 * 60);
+                if (diffInHours > 0) {
+                    const total = diffInHours * pricePerHour;
+                    totalDisplay.textContent = total.toFixed(2);
+                } else {
+                    totalDisplay.textContent = "0.00";
+                }
+            }
+        }
+
+        startInput.addEventListener('change', calculateTotal);
+        endInput.addEventListener('change', calculateTotal);
+    });
+</script>
+
+{% endblock %}
+{% endblock %}

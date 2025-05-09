@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Decorator Login{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center font-weight-light my-2">Decorator Login</h3>
+                </div>
+                <div class="card-body">
+                    {% if error == "Invalid login credentials" %}
+                    <div class="alert alert-danger">
+                        Invalid email or password. Please try again.
+                    </div>
+                    {% elif error == "Account is pending approval" %}
+                    <div class="alert alert-warning">
+                        Your account is pending approval from the administrator. Please check back later.
+                    </div>
+                    {% elif error == "Invalid decorator account" %}
+                    <div class="alert alert-danger">
+                        This account does not have decorator privileges.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            <input class="form-control" id="email" name="email" type="email" placeholder="name@example.com" required />
+                            <label for="email">Email address</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input class="form-control" id="pwd" name="pwd" type="password" placeholder="Password" required />
+                            <label for="pwd">Password</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" id="inputRememberPassword" type="checkbox" value="" />
+                            <label class="form-check-label" for="inputRememberPassword">Remember Password</label>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-block">Login</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        <a href="{% url 'decorators:decorator_signup' %}">Need an account? Sign up!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if error == "no" %}
+        window.location.href = "{% url 'decorators:decorator_dashboard' %}";
+        {% endif %}
+    });
+</script>
+{% endblock %}

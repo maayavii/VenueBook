@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment for {{ booking.service.service_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Complete Your Payment</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> This is a demonstration payment page. In a real application, you would integrate with a payment gateway.
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Booking Details</h5>
+                            <p><strong>Service:</strong> {{ booking.service.service_name }}</p>
+                            <p><strong>Date:</strong> {{ booking.booking_date }}</p>
+                            <p><strong>Time:</strong> {{ booking.event_time }}</p>
+                            <p><strong>Event Type:</strong> {{ booking.event_type }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title">Payment Summary</h5>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Base Price:</span>
+                                        <span>${{ booking.service.base_price }}</span>
+                                    </div>
+                                    {% if venue_size_adjustment %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Venue Size Adjustment:</span>
+                                        <span>${{ venue_size_adjustment|floatformat:2 }}</span>
+                                    </div>
+                                    {% endif %}
+                                    <hr>
+                                    <div class="d-flex justify-content-between fw-bold">
+                                        <span>Total Amount:</span>
+                                        <span>${{ booking.total_amount|floatformat:2 }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Choose Payment Option</label><br>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="payment_method" id="pay_now" value="pay_now" required checked>
+                                <label class="form-check-label" for="pay_now">Pay Now (Card)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="payment_method" id="pay_later" value="pay_later" required>
+                                <label class="form-check-label" for="pay_later">Pay Later</label>
+                            </div>
+                        </div>
+
+                        <div id="card-details">
+                            <div class="mb-3">
+                                <label for="card_number" class="form-label">Card Number</label>
+                                <input type="text" name="card_number" class="form-control" id="card_number" placeholder="1234 5678 9012 3456">
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="expiry_date" class="form-label">Expiry Date</label>
+                                    <input type="text" name="expiry_date" class="form-control" id="expiry_date" placeholder="MM/YY">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" name="cvv" class="form-control" id="cvv" placeholder="123">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="card_name" class="form-label">Name on Card</label>
+                                <input type="text" name="card_name" class="form-control" id="card_name" placeholder="John Doe">
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Proceed</button>
+                            <a href="{% url 'user_decoration_bookings' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const payNowRadio = document.getElementById('pay_now');
+    const payLaterRadio = document.getElementById('pay_later');
+    const cardDetailsSection = document.getElementById('card-details');
+
+    function toggleCardFields() {
+        if (payLaterRadio.checked) {
+            cardDetailsSection.style.display = 'none';
+        } else {
+            cardDetailsSection.style.display = 'block';
+        }
+    }
+
+    payNowRadio.addEventListener('change', toggleCardFields);
+    payLaterRadio.addEventListener('change', toggleCardFields);
+
+    // Initialize visibility on page load
+    toggleCardFields();
+</script>
+{% endblock %}

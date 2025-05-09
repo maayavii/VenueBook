@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Edit Decoration Service</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="form-group">
+            <label>Service Name</label>
+            <input type="text" name="service_name" class="form-control" value="{{ service.service_name }}">
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control">{{ service.description }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Base Price</label>
+            <input type="number" name="base_price" class="form-control" value="{{ service.base_price }}">
+        </div>
+        <div class="form-group">
+            <label>City</label>
+            <input type="text" name="city" class="form-control" value="{{ service.city }}">
+        </div>
+        <div class="form-group">
+            <label>Area</label>
+            <input type="text" name="area" class="form-control" value="{{ service.area }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="contact_phone">Contact Phone:</label>
+            <input type="text" name="contact_phone" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="contact_email">Contact Email:</label>
+            <input type="email" name="contact_email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Service Type</label>
+            <input type="text" name="service_type" class="form-control" value="{{ service.service_type }}">
+        </div>
+        <div class="form-group">
+            <label>Featured Image</label>
+            <input type="file" name="featured_image" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>Capacity</label>
+            <input type="number" name="capacity" class="form-control" value="{{ service.capacity }}">
+        </div>
+        <div class="form-group">
+            <label>Themes Available</label>
+            <input type="text" name="themes_available" class="form-control" value="{{ service.themes_available }}">
+        </div>
+        <div class="form-group">
+            <label>Materials Used</label>
+            <input type="text" name="materials_used" class="form-control" value="{{ service.materials_used }}">
+        </div>
+        <div class="form-group">
+            <label>Setup Time (hours)</label>
+            <input type="number" name="setup_time_hours" class="form-control" value="{{ service.setup_time_hours }}">
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select name="service_status" class="form-control">
+                <option value="Active" {% if service.service_status == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if service.service_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Additional Images</label>
+            <input type="file" name="additional_images" multiple class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2">Update Service</button>
+    </form>
+
+    <h4 class="mt-4">Current Images</h4>
+    <div class="row">
+        {% for image in images %}
+            <div class="col-md-3 mt-2">
+                <img src="{{ image.image.url }}" class="img-fluid rounded">
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book {{ service.service_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'search_decorators' %}">Search Decorators</a></li>
+           
+            <li class="breadcrumb-item active" aria-current="page">Book Service</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Book Decoration Service</h3>
+                </div>
+                <div class="card-body">
+                    {% if error == "already_booked" %}
+                    <div class="alert alert-danger" role="alert">
+                        This date is already booked. Please select another date.
+                    </div>
+                    {% elif error %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'book_decoration_service' service.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="booking_date" class="form-label">Event Date</label>
+                                    <input type="date" class="form-control" id="booking_date" name="booking_date" min="{{ min_date }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="event_time" class="form-label">Event Time</label>
+                                    <input type="time" class="form-control" id="event_time" name="event_time" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="event_type" class="form-label">Event Type</label>
+                            <select class="form-select" id="event_type" name="event_type" required>
+                                <option value="" selected disabled>Select an event type</option>
+                                <option value="Wedding">Wedding</option>
+                                <option value="Birthday">Birthday</option>
+                                <option value="Corporate">Corporate Event</option>
+                                <option value="Anniversary">Anniversary</option>
+                                <option value="Baby Shower">Baby Shower</option>
+                                <option value="Graduation">Graduation</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="venue_address" class="form-label">Venue Address</label>
+                            <textarea class="form-control" id="venue_address" name="venue_address" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="venue_size" class="form-label">Venue Size (square feet)</label>
+                            <input type="number" class="form-control" id="venue_size" name="venue_size" min="100" required>
+                            <small class="text-muted">
+                                This will affect pricing:<br>
+                                Small (≤1000 sq ft): ${{ service.base_price }}<br>
+                                Medium (≤3000 sq ft): ${{ medium_price }}<br>
+                                Large (>3000 sq ft): ${{ large_price }}
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="additional_requirements" class="form-label">Additional Requirements</label>
+                            <textarea class="form-control" id="additional_requirements" name="additional_requirements" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Proceed to Payment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Parse the booked dates from the server
+    const bookedDates = JSON.parse('{{ booked_dates|safe }}');
+    
+    // Get the date input element
+    const dateInput = document.getElementById('booking_date');
+    
+    // Disable already booked dates
+    dateInput.addEventListener('input', function() {
+        const selectedDate = this.value;
+        if (bookedDates.includes(selectedDate)) {
+            alert('This date is already booked. Please select another date.');
+            this.value = '';
+        }
+    });
+});
+</script>
+{% endblock %}

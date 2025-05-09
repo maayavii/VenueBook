@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Decorators{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Find Decoration Services</h2>
+    
+    <!-- Search Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'search_decorators' %}">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="filterCity" class="form-label">City</label>
+                        <input type="text" class="form-control" id="filterCity" name="filterCity" value="{{ city }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="filterType" class="form-label">Service Type</label>
+                        <select class="form-select" id="filterType" name="filterType">
+                            <option value="">All Types</option>
+                            {% for key, value in service_types.items %}
+                                <option value="{{ key }}" {% if service_type == key %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="filterTheme" class="form-label">Theme</label>
+                        <input type="text" class="form-control" id="filterTheme" name="filterTheme" value="{{ theme }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="filterDate" class="form-label">Available Date</label>
+                        <input type="date" class="form-control" id="filterDate" name="filterDate" value="{{ date }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="filterMinPrice" class="form-label">Min Price</label>
+                        <input type="number" class="form-control" id="filterMinPrice" name="filterMinPrice">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="filterMaxPrice" class="form-label">Max Price</label>
+                        <input type="number" class="form-control" id="filterMaxPrice" name="filterMaxPrice">
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a href="{% url 'search_decorators' %}" class="btn btn-secondary ms-2">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Search Results -->
+    <div class="row">
+        {% if services %}
+            {% for service in services %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <img src="{{ service.featured_image.url }}" class="card-img-top" alt="{{ service.service_name }}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ service.service_name }}</h5>
+                            <p class="card-text"><strong>Type:</strong> {{ service.get_service_type_display }}</p>
+                            <p class="card-text"><strong>Location:</strong> {{ service.area }}, {{ service.city }}</p>
+                            <p class="card-text"><strong>Price:</strong> ${{ service.base_price }}</p>
+                            {% if service.themes_available %}
+                                <p class="card-text"><strong>Themes:</strong> {{ service.themes_available }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-white">
+                            <a href="{% url 'view_decorator_service' service.id %}" class="btn btn-info w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No decoration services found matching your criteria. Please try different search options.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

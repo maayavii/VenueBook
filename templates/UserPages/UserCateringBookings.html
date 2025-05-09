@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">My Catering Bookings</h2>
+        <p class="text-muted">Here are all your current and past catering service bookings.</p>
+    </div>
+
+    {% if bookings %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">#ID</th>
+                            <th scope="col">Service</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Guests</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Payment</th>
+                            <th scope="col">Actions</th>
+                            <th scope="col">Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>#{{ booking.id }}</td>
+                            <td>{{ booking.service.service_name }}</td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td>{{ booking.number_of_guests }}</td>
+                            <td>₹{{ booking.total_amount }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if booking.booking_status == 'Confirmed' %}bg-success
+                                    {% elif booking.booking_status == 'Pending' %}bg-warning
+                                    {% elif booking.booking_status == 'Cancelled' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ booking.get_booking_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if booking.payment_status == 'Paid' %}bg-success
+                                    {% elif booking.payment_status == 'Pending' %}bg-warning
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ booking.get_payment_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'catering_booking_invoice' booking.id %}" class="btn btn-sm btn-outline-primary mb-1" title="Download Invoice">
+                                    <i class="bi bi-download"></i> Bill
+                                </a>
+                                {% if booking.booking_status == 'Pending' %}
+                                <a href="#" class="btn btn-sm btn-outline-danger" title="Cancel Booking">
+                                    <i class="bi bi-x-circle"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-success" 
+                                   href="https://wa.me/{{ booking.service.contact_phone|urlencode }}" 
+                                   target="_blank" 
+                                   title="Contact on WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-4 text-center">
+        You don't have any catering bookings yet. <a href="{% url 'search_caterers' %}" class="alert-link">Find caterers</a> to get started.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

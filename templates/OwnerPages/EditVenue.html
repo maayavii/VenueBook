@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-12">
+      <h2 class="text-center mb-4">Edit Venue Details</h2>
+      
+      {% if error == "no" %}
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        Venue updated successfully!
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      {% endif %}
+      
+      {% if error and error != "no" %}
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ error }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      {% endif %}
+      
+      <div class="card">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Venue Name</label>
+                  <input type="text" class="form-control" name="name" value="{{ venue.name }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Address</label>
+                  <input type="text" class="form-control" name="address" value="{{ venue.address }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Contact</label>
+                  <input type="text" class="form-control" name="contact" value="{{ venue.contact }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Price Per Day</label>
+                  <input type="number" class="form-control" name="price_per_hour" value="{{ venue.price_per_hour}}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Venue Type</label>
+                  <select class="form-control" name="venue_type" required>
+                    <option value="Banquet Hall" {% if venue.venue_type == "Banquet Hall" %}selected{% endif %}>Banquet Hall</option>
+                    <option value="Conference Center" {% if venue.venue_type == "Conference Center" %}selected{% endif %}>Conference Center</option>
+                    <option value="Wedding Venue" {% if venue.venue_type == "Wedding Venue" %}selected{% endif %}>Wedding Venue</option>
+                    <option value="Outdoor Space" {% if venue.venue_type == "Outdoor Space" %}selected{% endif %}>Outdoor Space</option>
+                    <option value="Other" {% if venue.venue_type == "Other" %}selected{% endif %}>Other</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Capacity</label>
+                  <input type="number" class="form-control" name="capacity" value="{{ venue.capacity }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>City</label>
+                  <input type="text" class="form-control" name="city" value="{{ venue.city }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Status</label>
+                  <select class="form-control" name="status" required>
+                    <option value="Available" {% if venue.venue_status == "Available" %}selected{% endif %}>Available</option>
+                    <option value="Booked" {% if venue.venue_status == "Booked" %}selected{% endif %}>Booked</option>
+                    <option value="Maintenance" {% if venue.venue_status == "Maintenance" %}selected{% endif %}>Maintenance</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label>Amenities (comma separated)</label>
+                  <input type="text" class="form-control" name="amenities" value="{{ venue.amenities }}" required>
+                </div>
+              </div>
+              
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea class="form-control" name="desc" rows="4" required>{{ venue.desc }}</textarea>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Current Primary Image</label>
+                  <div>
+                    <img src="{{ venue.image.url }}" alt="{{ venue.name }}" class="img-thumbnail" style="max-height: 200px;">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Update Primary Image (Optional)</label>
+                  <input type="file" class="form-control-file" name="image">
+                  <small class="form-text text-muted">Leave empty to keep current image</small>
+                </div>
+              </div>
+              
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label>Add More Images (Optional)</label>
+                  <input type="file" class="form-control-file" name="additional_images" multiple>
+                  <small class="form-text text-muted">You can select multiple files at once</small>
+                </div>
+              </div>
+              
+              {% if venue.venueimage_set.all %}
+              <div class="col-md-12 mt-3">
+                <h5>Current Additional Images</h5>
+                <div class="row">
+                  {% for img in venue.venueimage_set.all %}
+                  <div class="col-md-3 mb-3">
+                    <img src="{{ img.image.url }}" alt="Additional image" class="img-thumbnail" style="height: 150px;">
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+              
+              <div class="col-md-12 mt-4">
+                <button type="submit" class="btn btn-primary">Update Venue</button>
+                <a href="{% url 'ownerdashboard' %}" class="btn btn-secondary">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

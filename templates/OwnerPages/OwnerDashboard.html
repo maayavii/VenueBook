@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Stats Cards -->
+        <div class="col-md-3">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Venues</h5>
+                    <h2 class="text-primary">{{ venue_count }}</h2>
+                    <a href="{% url 'add_venue' %}" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-plus-circle"></i> Add New
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Confirmed Bookings</h5>
+                    <h2 class="text-success">{{ confirmed_bookings }}</h2>
+                    <a href="{% url 'manage_bookings' %}" class="btn btn-outline-success btn-sm mt-2">
+                        <i class="bi bi-calendar-check"></i> View All
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pending Bookings</h5>
+                    <h2 class="text-warning">{{ pending_bookings }}</h2>
+                    <a href="{% url 'manage_bookings' %}?status=Pending" class="btn btn-outline-warning btn-sm mt-2">
+                        <i class="bi bi-hourglass-split"></i> Review
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total Revenue</h5>
+                    <h2 class="text-info">₹{{ total_revenue|default:"0" }}</h2>
+                    <a href="{% url 'manage_bookings' %}?payment_status=Paid" class="btn btn-outline-info btn-sm mt-2">
+                        <i class="bi bi-cash-stack"></i> View Payments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title mb-0">Quick Actions</h5>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <a href="{% url 'add_venue' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-plus-lg"></i> Add Venue
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <a href="{% url 'manage_bookings' %}" class="btn btn-outline-success w-100">
+                                <i class="bi bi-journal-check"></i> Manage Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <a href="{% url 'manage_bookings' %}?status=Pending" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-hourglass-split"></i> Pending Requests
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-secondary w-100" data-bs-toggle="modal" data-bs-target="#availabilityModal">
+                                <i class="bi bi-calendar-range"></i> Set Availability
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Bookings Section -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Recent Bookings</h5>
+                        <a href="{% url 'manage_bookings' %}" class="btn btn-sm btn-light">
+                            View All <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Venue</th>
+                                        <th>Date</th>
+                                        <th>User</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings %}
+                                    <tr>
+                                        <td>{{ booking.venue.name|truncatechars:20 }}</td>
+                                        <td>{{ booking.booking_date|date:"M d, Y" }}</td>
+                                        <td>{{ booking.user.first_name }} {{ booking.user.last_name|slice:":1" }}.</td>
+                                        <td>
+                                            <span class="badge rounded-pill 
+                                                {% if booking.booking_status == 'Confirmed' %}bg-success
+                                                {% elif booking.booking_status == 'Cancelled' %}bg-danger
+                                                {% else %}bg-warning text-dark{% endif %}">
+                                                {{ booking.booking_status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'update_booking_status' booking.id %}" 
+                                               class="btn btn-sm 
+                                               {% if booking.booking_status == 'Pending' %}btn-warning
+                                               {% else %}btn-outline-primary{% endif %}">
+                                                {% if booking.booking_status == 'Pending' %}
+                                                    <i class="bi bi-check-circle"></i> Review
+                                                {% else %}
+                                                    <i class="bi bi-eye"></i> View
+                                                {% endif %}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No recent bookings found.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Venues Summary Section -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Your Venues</h5>
+                        <a href="{% url 'add_venue' %}" class="btn btn-sm btn-light">
+                            <i class="bi bi-plus"></i> Add
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if venues %}
+                        <div class="list-group">
+                            {% for venue in venues|slice:":5" %}
+                            <a href="{% url 'edit_venue' venue.id %}" 
+                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ venue.name }}</h6>
+                                    <small class="text-muted">{{ venue.venue_type }}</small>
+                                </div>
+                                <span class="badge 
+                                    {% if venue.venue_status == 'Available' %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ venue.venue_status }}
+                                </span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% if venues.count > 5 %}
+                            <div class="text-center mt-3">
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    View All {{ venues.count }} Venues
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> You haven't added any venues yet.
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'add_venue' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Add Your First Venue
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Stats Card -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded bg-light">
+                                <h6 class="text-muted">Today's Bookings</h6>
+                                <h4 class="text-primary">{{ todays_bookings }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded bg-light">
+                                <h6 class="text-muted">This Month</h6>
+                                <h4 class="text-success">{{ monthly_bookings }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border rounded bg-light">
+                                <h6 class="text-muted">Occupancy Rate</h6>
+                                <h4 class="text-info">{{ occupancy_rate }}%</h4>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border rounded bg-light">
+                                <h6 class="text-muted">Avg. Rating</h6>
+                                <h4 class="text-warning">
+                                    {% if average_rating %}
+                                        {{ average_rating }}/5 <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Availability Modal -->
+<div class="modal fade" id="availabilityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Set Venue Availability</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'set_availability' %}" id="availabilityForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <!-- Your form fields here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+    
+    // Set minimum date for availability calendar
+    var today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('input[type="date"]').forEach(function(el) {
+        if (!el.value) el.min = today;
+    });
+});
+</script>
+{% endblock %}

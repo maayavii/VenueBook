@@ -1,0 +1,78 @@
+<!-- templates/includes/navbar.html -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">Venue Booking</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                  <a class="nav-link" href="{% url 'home' %}">Home</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'decorator_dashboard' %}">Decorator Dashboard</a>
+            </li>
+              <li class="nav-item">
+                  <a class="nav-link" href="{% url 'about_us' %}">About Us</a>
+              </li>
+              <li class="nav-item">
+                  <a class="nav-link" href="{% url 'contact_us' %}">Contact Us</a>
+              </li>
+              {% if user.is_authenticated %}
+                  {% if request.user.venueowner_set.all %}
+                      <li class="nav-item">
+                          <a class="nav-link" href="{% url 'owner_dashboard' %}">Dashboard</a>
+                      </li>
+                  {% elif request.user.usermodel_set.all %}
+                      <li class="nav-item">
+                          <a class="nav-link" href="{% url 'user_home' %}">Browse Venues</a>
+                      </li>
+                      <li class="nav-item">
+                          <a class="nav-link" href="{% url 'user_bookings' %}">My Bookings</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="{% url 'search_decorators' %}">Decorations</a>
+                    </li>
+                    {% elif request.user.decoratorowner_set.all %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'decorator_dashboard' %}">Decorator Dashboard</a>
+                    </li>
+                  {% endif %}
+                  <li class="nav-item">
+                      <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                  </li>
+              {% else %}
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                          User
+                      </a>
+                      <ul class="dropdown-menu">
+                          <li><a class="dropdown-item" href="{% url 'user_login' %}">Login</a></li>
+                          <li><a class="dropdown-item" href="{% url 'user_signup' %}">Register</a></li>
+                      </ul>
+                  </li>
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                          Venue Owner
+                      </a>
+                      <ul class="dropdown-menu">
+                          <li><a class="dropdown-item" href="{% url 'owner_login' %}">Login</a></li>
+                          <li><a class="dropdown-item" href="{% url 'owner_signup' %}">Register</a></li>
+                      </ul>
+                  </li>
+
+                  <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        Decorator
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'decorator_signup' %}">Login</a></li>
+                        <li><a class="dropdown-item" href="{% url 'decorator_login' %}">Register</a></li>
+                    </ul>
+                </li>
+              {% endif %}
+          </ul>
+      </div>
+  </div>
+</nav>

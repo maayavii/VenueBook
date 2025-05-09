@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Complete Your Booking</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Booking Summary</h5>
+                    <table class="table">
+                        <tr>
+                            <th>Service:</th>
+                            <td>{{ booking.service.service_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date:</th>
+                            <td>{{ booking.booking_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Guests:</th>
+                            <td>{{ booking.number_of_guests }}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Amount:</th>
+                            <td>₹{{ booking.total_amount }}</td>
+                        </tr>
+                    </table>
+                    
+                    <hr>
+                    
+                    <h5>Payment Options</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" id="payNow" value="pay_now" checked>
+                            <label class="form-check-label" for="payNow">
+                                Pay Now (Online Payment)
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" id="payLater" value="pay_later">
+                            <label class="form-check-label" for="payLater">
+                                Pay Later (At Venue)
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Complete Booking</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

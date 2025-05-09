@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caterer Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e67e22;
+            --primary-light: #f39c12;
+            --primary-dark: #d35400;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --info: #3498db;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --cream: #fff9f0;
+            --food-red: #e74c3c;
+            --food-green: #2ecc71;
+            --food-yellow: #f1c40f;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cream);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 1.8rem 0;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dashboard-header::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        
+        .dashboard-header::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -30px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+        
+        .dashboard-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .dashboard-title i {
+            margin-right: 15px;
+            color: var(--food-yellow);
+        }
+        
+        .stats-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            height: 100%;
+            position: relative;
+            background: white;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px -5px rgba(0,0,0,0.15);
+        }
+        
+        .stats-card .card-body {
+            padding: 1.8rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stats-card .card-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .stats-card .card-text {
+            font-size: 1rem;
+            font-weight: 500;
+            opacity: 0.8;
+            color: var(--secondary);
+        }
+        
+        .stats-card .card-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+            opacity: 0.2;
+            color: var(--primary-dark);
+        }
+        
+        .stats-card.bg-primary {
+            border-top-color: var(--primary-dark);
+        }
+        
+        .stats-card.bg-success {
+            border-top-color: var(--food-green);
+        }
+        
+        .stats-card.bg-info {
+            border-top-color: var(--info);
+        }
+        
+        .stats-card.bg-warning {
+            border-top-color: var(--food-yellow);
+        }
+        
+        .content-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            border: none;
+            background: white;
+            transition: transform 0.3s ease;
+        }
+        
+        .content-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .content-card .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 1.2rem 1.8rem;
+            position: relative;
+        }
+        
+        .content-card .card-header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+        
+        .content-card .card-header h5 {
+            font-weight: 600;
+            color: var(--secondary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .content-card .card-header h5 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            padding: 1.5rem;
+            height: 300px;
+        }
+        
+        .table {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+        
+        .table th {
+            font-weight: 600;
+            background-color: #f8f9fa;
+            color: var(--secondary);
+            border-bottom: 2px solid #e9ecef;
+            padding: 1rem;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            vertical-align: middle;
+            padding: 0.9rem 1rem;
+            border-color: rgba(0,0,0,0.05);
+        }
+        
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0,0,0,0.02);
+        }
+        
+        .badge {
+            padding: 0.5em 0.8em;
+            font-weight: 500;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .btn {
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            box-shadow: none !important;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline-secondary {
+            color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+        
+        .text-primary {
+            color: var(--primary) !important;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary) !important;
+        }
+        
+        .bg-success {
+            background-color: var(--success) !important;
+        }
+        
+        .bg-info {
+            background-color: var(--info) !important;
+        }
+        
+        .bg-warning {
+            background-color: var(--warning) !important;
+        }
+        
+        .bg-danger {
+            background-color: var(--danger) !important;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.35em 0.65em;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-confirmed {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--food-green);
+        }
+        
+        .status-pending {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: var(--food-yellow);
+        }
+        
+        .status-cancelled {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--food-red);
+        }
+        
+        .payment-badge {
+            display: inline-block;
+            padding: 0.35em 0.65em;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .payment-paid {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--food-green);
+        }
+        
+        .payment-pending {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: var(--food-yellow);
+        }
+        
+        .payment-failed {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--food-red);
+        }
+        
+        .action-btns .btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .dashboard-title {
+                font-size: 1.8rem;
+            }
+            
+            .stats-card {
+                margin-bottom: 1.2rem;
+            }
+            
+            .stats-card .card-title {
+                font-size: 2rem;
+            }
+            
+            .content-card {
+                margin-bottom: 1.5rem;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animated-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .card-1 { animation-delay: 0.1s; }
+        .card-2 { animation-delay: 0.2s; }
+        .card-3 { animation-delay: 0.3s; }
+        .card-4 { animation-delay: 0.4s; }
+        .card-5 { animation-delay: 0.5s; }
+        .card-6 { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="dashboard-title"><i class="fas fa-utensils"></i> Caterer Dashboard</h1>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <a href="{% url 'logout' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i> Log-out
+                    </a>
+                    <span class="badge bg-light text-dark p-2">
+                        <i class="fas fa-calendar-day me-1"></i> 
+                        
+                        <span id="current-date"> </span>
+                  
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stats-card animated-card card-1">
+                    <div class="card-body">
+                        <i class="fas fa-concierge-bell card-icon"></i>
+                        <h3 class="card-title">{{ services.count }}</h3>
+                        <p class="card-text mb-0">Active Services</p>
+                        <small class="text-muted"><i class="fas fa-arrow-up text-success me-1"></i> 12% from last month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card animated-card card-2">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check card-icon"></i>
+                        <h3 class="card-title">{{ total_bookings }}</h3>
+                        <p class="card-text mb-0">Total Bookings</p>
+                        <small class="text-muted"><i class="fas fa-arrow-up text-success me-1"></i> 8% from last month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card animated-card card-3">
+                    <div class="card-body">
+                        <i class="fas fa-rupee-sign card-icon"></i>
+                        <h3 class="card-title">₹{{ total_revenue }}</h3>
+                        <p class="card-text mb-0">Total Revenue</p>
+                        <small class="text-muted"><i class="fas fa-arrow-up text-success me-1"></i> 15% from last month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card animated-card card-4">
+                    <div class="card-body">
+                        <i class="fas fa-hourglass-half card-icon"></i>
+                        <h3 class="card-title">{{ pending_bookings }}</h3>
+                        <p class="card-text mb-0">Pending Bookings</p>
+                        <small class="text-muted"><i class="fas fa-arrow-down text-danger me-1"></i> 5% from last month</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-8 mb-4">
+                <div class="content-card animated-card card-5">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5><i class="fas fa-chart-line me-2"></i>Monthly Growth</h5>
+                            <div>
+                                <select class="form-select form-select-sm" style="width: auto; display: inline-block;">
+                                    <option>Last 6 Months</option>
+                                    <option>Last Year</option>
+                                    <option>All Time</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="content-card animated-card card-6">
+                    <div class="card-header">
+                        <h5><i class="fas fa-fire me-2"></i>Top Services</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            {% for service in top_services|slice:":5" %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center border-0 py-2 px-0">
+                                <div>
+                                    <h6 class="mb-1">{{ service.service_name }}</h6>
+                                    <small class="text-muted">{{ service.service_type }}</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">{{ service.booking_count }} bookings</span>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-3">No top services data available</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5><i class="fas fa-clipboard-list me-2"></i>Recent Bookings</h5>
+                            <div>
+                                <a href="{% url 'manage_catering_bookings' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-tasks me-1"></i> Manage
+                                </a>
+                                <a href="#" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-download me-1"></i> Export
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings %}
+                                    <tr>
+                                        <td><strong>#{{ booking.id }}</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0 me-2">
+                                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                                        <i class="fas fa-user text-muted"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-0">{{ booking.user.get_full_name }}</h6>
+                                                    <small class="text-muted">{{ booking.user.username }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ booking.booking_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <span class="status-badge 
+                                                    {% if booking.booking_status == 'Confirmed' %}status-confirmed
+                                                    {% elif booking.booking_status == 'Pending' %}status-pending
+                                                    {% elif booking.booking_status == 'Cancelled' %}status-cancelled
+                                                    {% endif %}">
+                                                    {{ booking.get_booking_status_display }}
+                                                </span>
+                                                <span class="payment-badge mt-1
+                                                    {% if booking.payment_status == 'Paid' %}payment-paid
+                                                    {% elif booking.payment_status == 'Pending' %}payment-pending
+                                                    {% else %}payment-failed{% endif %}">
+                                                    {{ booking.get_payment_status_display }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4">
+                                            <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+                                            <p>No recent bookings available</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5><i class="fas fa-hamburger me-2"></i>Your Services</h5>
+                            <a href="{% url 'add_catering_service' %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i> Add New
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for service in services %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'edit_catering_service' service.id %}" class="text-decoration-none d-flex align-items-center">
+                                                <div class="flex-shrink-0 me-2">
+                                                    {% if service.service_type == 'VEG' %}
+                                                    <i class="fas fa-leaf text-success"></i>
+                                                    {% elif service.service_type == 'NON_VEG' %}
+                                                    <i class="fas fa-drumstick-bite text-danger"></i>
+                                                    {% else %}
+                                                    <i class="fas fa-utensils text-primary"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-0">{{ service.service_name }}</h6>
+                                                    <small class="text-muted">₹{{ service.price_per_head }}/person</small>
+                                                </div>
+                                            </a>
+                                        </td>
+                                        <td>{{ service.get_service_type_display }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if service.service_status == 'Active' %}bg-success
+                                                {% elif service.service_status == 'Inactive' %}bg-secondary
+                                                {% else %}bg-warning{% endif %}">
+                                                {{ service.service_status }}
+                                            </span>
+                                        </td>
+                                        <td class="action-btns">
+                                            <a href="{% url 'add_catering_menu' service.id %}" class="btn btn-sm btn-outline-primary" title="Add Menu">
+                                                <i class="fas fa-plus"></i>
+                                            </a>
+                                            <a href="{% url 'edit_catering_menu' service.id %}" class="btn btn-sm btn-outline-secondary" title="Edit Menu">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-sm btn-outline-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4">
+                                            <i class="fas fa-utensils fa-2x text-muted mb-2"></i>
+                                            <p>No services available</p>
+                                            <a href="{% url 'add_catering_service' %}" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-plus me-1"></i> Add Your First Service
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script>
+        // Display current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', options);
+        
+        // Growth Chart
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    {
+                        label: 'Bookings',
+                        data: [12, 19, 15, 27, 34, 42],
+                        borderColor: '#e67e22',
+                        backgroundColor: 'rgba(230, 126, 34, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#e67e22',
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Revenue (₹)',
+                        data: [12000, 19000, 15000, 27000, 34000, 42000],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#27ae60',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { size: 14, weight: 'bold' },
+                        bodyFont: { size: 12 },
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Bookings',
+                            color: '#666'
+                        },
+                        grid: {
+                            drawBorder: false,
+                            color: 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                            stepSize: 10
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Revenue (₹)',
+                            color: '#666'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                            drawBorder: false,
+                            color: 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+        
+        // Animate cards on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animated-card');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.stats-card, .content-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Add Catering Service</h2>
+    
+    {% if error == 'no' %}
+    <div class="alert alert-success">Service added successfully!</div>
+    {% elif error != '' %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" name="service_name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" class="form-control" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Base Price Per Person</label>
+                    <input type="number" name="base_price_per_person" class="form-control" required>
+                </div>
+                <!-- Add these fields to your form -->
+<div class="form-group">
+    <label>Minimum Guests</label>
+    <input type="number" name="min_guests" class="form-control" required>
+</div>
+
+<div class="form-group">
+    <label>Maximum Guests</label>
+    <input type="number" name="max_guests" class="form-control" required>
+</div>
+
+<div class="form-group">
+    <label>Setup Time (hours)</label>
+    <input type="number" name="setup_time_hours" class="form-control" required>
+</div>
+
+<div class="form-group">
+    <label>Contact Phone</label>
+    <input type="tel" name="contact_phone" class="form-control" required>
+</div>
+
+<div class="form-group">
+    <label>Contact Email</label>
+    <input type="email" name="contact_email" class="form-control" required>
+</div>
+                
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" name="city" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Area</label>
+                    <input type="text" name="area" class="form-control" required>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <select name="service_type" class="form-control" required>
+                        {% for key, value in service_types.items %}
+                        <option value="{{ key }}">{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Cuisine Types</label>
+                    <select name="cuisine_types" class="form-control" multiple required>
+                        {% for cuisine in cuisine_types %}
+                        <option value="{{ cuisine.id }}">{{ cuisine.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Featured Image</label>
+                    <input type="file" name="featured_image" class="form-control-file" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Additional Images</label>
+                    <input type="file" name="additional_images" class="form-control-file" multiple>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="vegetarian_available" class="form-check-input">
+                    <label class="form-check-label">Vegetarian Available</label>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="vegan_available" class="form-check-input">
+                    <label class="form-check-label">Vegan Available</label>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="gluten_free_available" class="form-check-input">
+                    <label class="form-check-label">Gluten Free Available</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary">Add Service</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

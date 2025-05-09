@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4>Manage Bookings</h4>
+        </div>
+        <div class="card-body">
+            <!-- ... (existing filter form) ... -->
+
+            {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Venue</th>
+                                <th>User</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Event Type</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.venue.name }}</td>
+                                <td>{{ booking.user.first_name }} {{ booking.user.last_name }}</td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>{{ booking.start_time }} - {{ booking.end_time }}</td>
+
+                                <td>{{ booking.event_type }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if booking.booking_status == "Confirmed" %}bg-success
+                                        {% elif booking.booking_status == "Cancelled" %}bg-danger
+                                        {% else %}bg-warning text-dark{% endif %}">
+                                        {{ booking.booking_status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if booking.payment_status == "Paid" %}bg-success
+                                        {% else %}bg-warning text-dark{% endif %}">
+                                        {{ booking.payment_status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" 
+                                        data-bs-target="#statusModal{{ booking.id }}">
+                                        Update
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No bookings found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modals for each booking -->
+{% for booking in bookings %}
+<div class="modal fade" id="statusModal{{ booking.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Update Booking Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'update_booking_status' booking.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Booking Status</label>
+                        <select class="form-select" name="booking_status">
+                            <option value="Pending" {% if booking.booking_status == "Pending" %}selected{% endif %}>Pending</option>
+                            <option value="Confirmed" {% if booking.booking_status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                            <option value="Cancelled" {% if booking.booking_status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Status</label>
+                        <select class="form-select" name="payment_status">
+                            <option value="Pending" {% if booking.payment_status == "Pending" %}selected{% endif %}>Pending</option>
+                            <option value="Paid" {% if booking.payment_status == "Paid" %}selected{% endif %}>Paid</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Booking Details:</strong><br>
+                        Venue: {{ booking.venue.name }}<br>
+                        Date: {{ booking.booking_date }}<br>
+                        User: {{ booking.user.first_name }} {{ booking.user.last_name }}<br>
+                        Event: {{ booking.event_type }}<br>
+                        Guests: {{ booking.expected_guests }}<br>
+                        Amount: ₹{{ booking.total_amount }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

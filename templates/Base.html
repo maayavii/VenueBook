@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+{% load static tailwind_tags %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Venue Booking System{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    {% block extra_css %}{% endblock %}
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 24px;
+        }
+        .venue-card {
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        .venue-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .footer {
+            margin-top: 50px;
+            padding: 30px 0;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">Venue Booking</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about' %}">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}">Contact Us</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'unified_login' %}">Login</a>
+                    </li>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+    {% if request.user.venueowner_set.all %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'ownerdashboard' %}">Dashboard</a>
+        </li>
+    {% endif %}
+
+    {% if request.user.decoratorowner_set.all %}
+        {% with decorator=request.user.decoratorowner_set.first %}
+            {% if decorator and decorator.status != 'Pending' %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'decorator_dashboard' %}">Decorator Dashboard</a>
+                </li>
+            {% endif %}
+        {% endwith %}
+    {% endif %}
+
+    {% if request.user.catererowner %}
+        {% with caterer=request.user.catererowner %}
+            {% if caterer and caterer.status != 'Pending' %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'caterer_dashboard' %}">Caterer Dashboard</a>
+                </li>
+            {% endif %}
+        {% endwith %}
+    {% endif %}
+
+    {% if request.user.usermodel_set.all %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'userhome' %}">Browse Venues</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'search_decorators' %}">Decorations</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'search_caterers' %}">Catering</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_bookings' %}">My Bookings</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_catering_bookings' %}">Catering bookings</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_decoration_bookings' %}">Decoration-Bookings</a>
+        </li>
+    {% endif %}
+{% endif %}
+
+            
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-4">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>About Us</h5>
+                    <p>We provide a platform for booking auditoriums and marriage halls for your special events.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact</h5>
+                    <address>
+                        <i class="fas fa-map-marker-alt"></i> 123 Main Street, City<br>
+                        <i class="fas fa-phone"></i> +1 234 567 890<br>
+                        <i class="fas fa-envelope"></i> info@venuebooking.com
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; {% now "Y" %} Venue Booking System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

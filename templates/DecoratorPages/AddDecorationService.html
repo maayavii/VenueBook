@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Decoration Service{% endblock %}
+
+{% block extra_head %}
+<style>
+    .preview-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        margin-bottom: 10px;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'decorators:decorator_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add Decoration Service</li>
+        </ol>
+    </nav>
+    
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Add New Decoration Service</h4>
+        </div>
+        <div class="card-body">
+            {% if error and error != "no" %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <!-- Basic Information -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Basic Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="service_name" class="form-label">Service Name</label>
+                            <input type="text" class="form-control" id="service_name" name="service_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="base_price" class="form-label">Base Price ($)</label>
+                            <input type="number" class="form-control" id="base_price" name="base_price" min="1" step="0.01" required>
+                            <small class="form-text text-muted">This is the base price for small venues (≤1000 sq ft)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="service_type" class="form-label">Service Type</label>
+                            <select class="form-select" id="service_type" name="service_type" required>
+                                <option value="">Select Service Type</option>
+                                <option value="WED">Wedding Decoration</option>
+                                <option value="BIR">Birthday Decoration</option>
+                                <option value="COR">Corporate Event Decoration</option>
+                                <option value="FES">Festival Decoration</option>
+                                <option value="OTH">Other Decoration</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Location & Details -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Location & Details</h5>
+                        
+                        <div class="mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="contact_phone">Contact Phone:</label>
+                            <input type="text" name="contact_phone" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contact_email">Contact Email:</label>
+                            <input type="email" name="contact_email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="area" class="form-label">Area/Locality</label>
+                            <input type="text" class="form-control" id="area" name="area" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="capacity" class="form-label">Capacity (people)</label>
+                            <input type="number" class="form-control" id="capacity" name="capacity" min="1" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="themes_available" class="form-label">Themes Available</label>
+                            <input type="text" class="form-control" id="themes_available" name="themes_available" required>
+                            <small class="form-text text-muted">Enter comma-separated themes (e.g., Rustic, Modern, Traditional)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="materials_used" class="form-label">Materials Used</label>
+                            <input type="text" class="form-control" id="materials_used" name="materials_used" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="setup_time_hours" class="form-label">Setup Time (hours)</label>
+                            <input type="number" class="form-control" id="setup_time_hours" name="setup_time_hours" min="1" step="0.5" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service Images -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5 class="mb-3">Service Images</h5>
+                        
+                        <div class="mb-3">
+                            <label for="featured_image" class="form-label">Featured Image</label>
+                            <input type="file" class="form-control" id="featured_image" name="featured_image" accept="image/*" required>
+                            <small class="form-text text-muted">This will be the main image displayed for your service.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="additional_images" class="form-label">Additional Images</label>
+                            <input type="file" class="form-control" id="additional_images" name="additional_images" accept="image/*" multiple>
+                            <small class="form-text text-muted">You can select multiple images to showcase your decoration work.</small>
+                        </div>
+                        
+                        <div class="row mt-3" id="image_preview_container">
+                            <div class="col-12">
+                                <p class="text-muted">Image previews will appear here after selection.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'decorators:decorator_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Add Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Preview for featured image
+        const featuredImageInput = document.getElementById('featured_image');
+        featuredImageInput.addEventListener('change', function() {
+            const previewContainer = document.getElementById('image_preview_container');
+            previewContainer.innerHTML = '';
+            
+            if (this.files && this.files[0]) {
+                const previewCol = document.createElement('div');
+                previewCol.className = 'col-md-4 mb-3';
+                
+                const previewTitle = document.createElement('p');
+                previewTitle.className = 'mb-2 fw-bold';
+                previewTitle.textContent = 'Featured Image:';
+                
+                const previewImg = document.createElement('img');
+                previewImg.className = 'preview-image';
+                previewImg.src = URL.createObjectURL(this.files[0]);
+                
+                previewCol.appendChild(previewTitle);
+                previewCol.appendChild(previewImg);
+                previewContainer.appendChild(previewCol);
+            }
+        });
+        
+        // Preview for additional images
+        const additionalImagesInput = document.getElementById('additional_images');
+        additionalImagesInput.addEventListener('change', function() {
+            const previewContainer = document.getElementById('image_preview_container');
+            
+            // Keep featured image preview if exists
+            const featuredPreview = previewContainer.querySelector('.col-md-4');
+            if (featuredPreview) {
+                previewContainer.innerHTML = '';
+                previewContainer.appendChild(featuredPreview);
+            }
+            
+            if (this.files && this.files.length > 0) {
+                const additionalTitle = document.createElement('div');
+                additionalTitle.className = 'col-12 mt-3 mb-2';
+                additionalTitle.innerHTML = '<p class="fw-bold">Additional Images:</p>';
+                previewContainer.appendChild(additionalTitle);
+                
+                for (let i = 0; i < this.files.length; i++) {
+                    const previewCol = document.createElement('div');
+                    previewCol.className = 'col-md-3 mb-3';
+                    
+                    const previewImg = document.createElement('img');
+                    previewImg.className = 'preview-image';
+                    previewImg.src = URL.createObjectURL(this.files[i]);
+                    
+                    previewCol.appendChild(previewImg);
+                    previewContainer.appendChild(previewCol);
+                }
+            }
+        });
+        
+            {% if error == "no" %}
+            alert("Service added successfully!");
+            window.location.href = "{% url 'decorators:decorator_dashboard' %}";
+            {% endif %}
+    });
+</script>
+{% endblock %}

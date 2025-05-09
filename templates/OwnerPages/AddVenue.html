@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Add New Venue</h4>
+                </div>
+                <div class="card-body">
+                    {% if error == "no" %}
+                        <p class="alert alert-success">Venue added successfully!</p>
+                    {% elif error != "" %}
+                        <p class="alert alert-danger">Error: {{ error }}</p>
+                    {% endif %}
+                   
+                    <form method="POST" enctype="multipart/form-data">
+                        
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Venue Name</label>
+                                <input type="text" class="form-control" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Venue Type</label>
+                                <select class="form-select" name="venue_type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Wedding">Wedding</option>
+                                    <option value="Conference">Conference</option>
+                                    <option value="Party">Party</option>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Exhibition">Exhibition</option>
+                                </select>
+                            </div>
+                        </div>
+                       
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2" required></textarea>
+                        </div>
+                       
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Contact Number</label>
+                                <input type="text" class="form-control" name="contact" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Price Per Hour (₹)</label>
+                                <input type="number" class="form-control" name="price_per_hour" required>
+                            </div>
+                        </div>
+                       
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Capacity</label>
+                                <input type="number" class="form-control" name="capacity" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Amenities</label>
+                                <input type="text" class="form-control" name="amenities" placeholder="Separate with commas">
+                            </div>
+                        </div>
+                       
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="desc" rows="3"></textarea>
+                        </div>
+                       
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Venue Images</label>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Primary Image</label>
+                                    <input type="file" class="form-control" name="image" accept="image/*" required>
+                                    <div class="form-text">This will be the main display image for your venue</div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Additional Images</label>
+                                    <input type="file" class="form-control" id="additional_images_input" name="additional_images" accept="image/*" multiple>
+                                    <div class="form-text">Select multiple files to upload additional venue images (hold Ctrl/Cmd while selecting)</div>
+                                    
+                                    <div id="selected_files_container" class="mt-2">
+                                        <div class="selected-files-list"></div>
+                                    </div>
+                                    
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="add_more_files">
+                                        + Add More Images
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                       
+                        <button type="submit" class="btn btn-primary">Add Venue</button>
+                        <a href="{% url 'ownerdashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const additionalImagesInput = document.getElementById('additional_images_input');
+    const selectedFilesContainer = document.querySelector('.selected-files-list');
+    const addMoreBtn = document.getElementById('add_more_files');
+    
+    // Store files here
+    let selectedFiles = [];
+    
+    additionalImagesInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        // Add files to our array
+        files.forEach(file => {
+            if (!selectedFiles.some(f => f.name === file.name)) {
+                selectedFiles.push(file);
+            }
+        });
+        
+        // Update the UI
+        updateSelectedFilesList();
+        
+        // Create a new DataTransfer object and update the input
+        updateFileInput();
+    });
+    
+    addMoreBtn.addEventListener('click', function() {
+        additionalImagesInput.click();
+    });
+    
+    function updateSelectedFilesList() {
+        // Clear the list
+        selectedFilesContainer.innerHTML = '';
+        
+        // Add each file to the list
+        selectedFiles.forEach((file, index) => {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'selected-file d-flex align-items-center mb-1';
+            fileItem.innerHTML = `
+                <span class="me-2">${file.name}</span>
+                <button type="button" class="btn btn-sm btn-danger remove-file" data-index="${index}">Remove</button>
+            `;
+            selectedFilesContainer.appendChild(fileItem);
+        });
+        
+        // Add event listeners to remove buttons
+        document.querySelectorAll('.remove-file').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                selectedFiles.splice(index, 1);
+                updateSelectedFilesList();
+                updateFileInput();
+            });
+        });
+    }
+    
+    function updateFileInput() {
+        // Create a new DataTransfer object
+        const dataTransfer = new DataTransfer();
+        
+        // Add all files to the DataTransfer object
+        selectedFiles.forEach(file => {
+            dataTransfer.items.add(file);
+        });
+        
+        // Set the files property of the input element
+        additionalImagesInput.files = dataTransfer.files;
+    }
+});
+</script>
+{% endblock %}

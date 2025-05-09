@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Book {{ service.service_name }}</h2>
+    
+    {% if error == 'already_booked' %}
+    <div class="alert alert-danger">This caterer is already booked for the selected date. Please choose another date.</div>
+    {% elif error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label>Booking Date</label>
+                    <input type="date" name="booking_date" class="form-control" id="bookingDate" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label>Event Time</label>
+                    <input type="time" name="event_time" class="form-control" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label>Event Type</label>
+                    <input type="text" name="event_type" class="form-control" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label>Venue Address</label>
+                    <textarea name="venue_address" class="form-control" required></textarea>
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label>Number of Guests</label>
+                    <input type="number" name="number_of_guests" class="form-control" min="{{ min_guests }}" max="{{ max_guests }}" required>
+                    <small class="text-muted">Minimum: {{ min_guests }}, Maximum: {{ max_guests }}</small>
+                </div>
+                
+                {% if service.menus.all %}
+                <div class="form-group mb-3">
+                    <label>Select Menu (Optional)</label>
+                    <select name="menu" class="form-control">
+                        <option value="">-- Select Menu --</option>
+                        {% for menu in service.menus.all %}
+                        <option value="{{ menu.id }}">{{ menu.menu_name }} (₹{{ menu.price_per_person }}/person)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                <div class="form-group mb-3">
+                    <label>Special Requirements</label>
+                    <textarea name="special_requirements" class="form-control"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+            </form>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Service Details</h5>
+                    <p><strong>Base Price:</strong> ₹{{ service.base_price_per_person }} per person</p>
+                    <p><strong>Capacity:</strong> {{ service.min_guests }} - {{ service.max_guests }} guests</p>
+                    <p><strong>Service Type:</strong> {{ service.get_service_type_display }}</p>
+                    <p><strong>Cuisines:</strong> 
+                        {% for cuisine in service.cuisine_types.all %}
+                        <span class="badge bg-secondary">{{ cuisine.name }}</span>
+                        {% endfor %}
+                    </p>
+                    <p><strong>Description:</strong> {{ service.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Disable booked dates
+    const bookingDate = document.getElementById('bookingDate');
+    const bookedDates = JSON.parse('{{ booked_dates|escapejs }}');
+    
+    bookingDate.addEventListener('input', function() {
+        const selectedDate = this.value;
+        if (bookedDates.includes(selectedDate)) {
+            alert('This date is already booked. Please choose another date.');
+            this.value = '';
+        }
+    });
+    
+    // Set min date to today
+    bookingDate.min = '{{ min_date }}';
+});
+</script>
+{% endblock %}

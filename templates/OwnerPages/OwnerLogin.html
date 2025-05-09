@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Owner Login</h4>
+                </div>
+                <div class="card-body">
+                    {% if error == "no" %}
+                        <script>
+                            window.location.href = "{% url 'ownerdashboard' %}";
+                        </script>
+                    {% elif error == "yes" %}
+                        <p class="error">Invalid Login Credentials</p>
+                    {% elif error == "not" %}
+                        <p class="error">Your account is not approved yet</p>
+                    {% endif %}
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="pwd" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                    <div class="mt-3">
+                        Don't have an account? <a href="{% url 'ownersignup' %}">Sign up here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
